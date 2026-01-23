@@ -29,4 +29,10 @@ public class LockableResource {
         locked = false;
         notifyAll();
     }
+    //added this so LockManager can check the lock state
+     public synchronized boolean isLocked() {
+        return locked;
+    }
+
+    
 }
