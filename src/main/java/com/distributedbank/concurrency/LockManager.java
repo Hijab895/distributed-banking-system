@@ -7,7 +7,7 @@ public class LockManager {
     private static LockManager instance;
     private final Map<String, LockableResource> locks = new ConcurrentHashMap<>();
     
-private LockManager() { 
+    private LockManager() { 
        // this.locks = new ConcurrentHashMap<>(); 
 }
     
