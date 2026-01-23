@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 public class ConcurrentTransactionExecutor {
+
+    // Tracks active threads
     private final List<Thread> threads;
 
     public ConcurrentTransactionExecutor() {
@@ -21,9 +23,17 @@ public class ConcurrentTransactionExecutor {
 
     public void executeAll() {
         for (Thread thread : threads) {
-            if (!thread.isAlive()) {
-                thread.start();
+            try {
+                thread.join(); // wait for completion
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new RuntimeException("Interrupted while waiting for transaction thread", e);
             }
         }
+        threads.clear(); // clear list after all threads complete
+    }
+
+    public int getActiveThreadCount() {
+        return threads.size();
     }
 }
