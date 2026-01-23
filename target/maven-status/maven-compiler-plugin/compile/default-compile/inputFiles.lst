@@ -1,5 +1,11 @@
-E:\DistributedBankingSystem\src\main\java\com\distributedbank\common\BaseEntity.java
-E:\DistributedBankingSystem\src\main\java\com\distributedbank\common\DatabaseManager.java
-E:\DistributedBankingSystem\src\main\java\com\distributedbank\common\Identifiable.java
-E:\DistributedBankingSystem\src\main\java\com\distributedbank\common\Money.java
-E:\DistributedBankingSystem\src\main\java\com\distributedbank\common\TimeStamped.java
+D:\coding\distributed-banking-system\src\main\java\com\distributedbank\account\stub\Account.java
+D:\coding\distributed-banking-system\src\main\java\com\distributedbank\bank\model\Bank.java
+D:\coding\distributed-banking-system\src\main\java\com\distributedbank\bank\model\Branch.java
+D:\coding\distributed-banking-system\src\main\java\com\distributedbank\bank\model\Ledger.java
+D:\coding\distributed-banking-system\src\main\java\com\distributedbank\bank\model\LedgerEntry.java
+D:\coding\distributed-banking-system\src\main\java\com\distributedbank\common\BaseEntity.java
+D:\coding\distributed-banking-system\src\main\java\com\distributedbank\common\DatabaseManager.java
+D:\coding\distributed-banking-system\src\main\java\com\distributedbank\common\Identifiable.java
+D:\coding\distributed-banking-system\src\main\java\com\distributedbank\common\Money.java
+D:\coding\distributed-banking-system\src\main\java\com\distributedbank\common\TimeStamped.java
+D:\coding\distributed-banking-system\src\main\java\com\distributedbank\transaction\stub\Transaction.java

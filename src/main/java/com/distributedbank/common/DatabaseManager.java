@@ -2,7 +2,7 @@ package com.distributedbank.common;
 
 import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.Paths;
+import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -36,8 +36,8 @@ public class DatabaseManager {
 
     private static void initializeDatabase(Connection conn) {
         try (Statement stmt = conn.createStatement()) {
-            if (Files.exists(Paths.get(SCHEMA_FILE))) {
-                String sql = new String(Files.readAllBytes(Paths.get(SCHEMA_FILE)));
+            if (Files.exists(Path.of(SCHEMA_FILE))) {
+                String sql = new String(Files.readAllBytes(Path.of(SCHEMA_FILE)));
                 stmt.execute(sql);
             } else {
                 System.out.println("Schema file not found at " + SCHEMA_FILE + " - Skipping auto-init.");

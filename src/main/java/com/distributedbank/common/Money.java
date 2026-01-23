@@ -82,7 +82,7 @@ public class Money implements Comparable<Money>, Serializable {
 
     @Override
     public String toString() {
-        return String.format("%s %s", currency, amount.toString());
+        return "%s %s".formatted(currency, amount.toString());
     }
     
     @Override
