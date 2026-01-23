@@ -4,42 +4,36 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class LockManager {
-    private final Map<String, Boolean> locks;
-
-    public LockManager() {
+    private static LockManager instance;
+    private final Map<String, LockableResource> locks;
+    
+private LockManager() {
         this.locks = new ConcurrentHashMap<>();
-    }
-
-    public void acquireLock(String resourceId) {
-        locks.putIfAbsent(resourceId, false);
-
-        Object lockObj = getLockObject(resourceId);
-        synchronized (lockObj) {
-            while (Boolean.TRUE.equals(locks.get(resourceId))) {
-                try {
-                    lockObj.wait();
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    throw new RuntimeException("Thread interrupted while acquiring lock", e);
-                }
-            }
-            locks.put(resourceId, true);
+}
+    
+public static synchronized LockManager getInstance() {
+        if (instance == null) {
+            instance = new LockManager();
         }
-    }
-
-    public void releaseLock(String resourceId) {
-        Object lockObj = getLockObject(resourceId);
-        synchronized (lockObj) {
-            locks.put(resourceId, false);
-            lockObj.notifyAll();
+        return instance;
+}
+    
+public void acquireLock(String resourceId) {
+        LockableResource resource = locks.computeIfAbsent(resourceId, LockableResource::new);
+        resource.lock(); // Uses LockableResource's synchronized lock method
+}
+public void releaseLock(String resourceId) {
+        LockableResource resource = locks.get(resourceId);
+        if (resource != null) {
+            resource.unlock();
         }
-    }
-
-    public boolean isLocked(String resourceId) {
-        return locks.getOrDefault(resourceId, false);
-    }
-
-    private Object getLockObject(String resourceId) {
-        return resourceId.intern();
-    }
+}
+public boolean isLocked(String resourceId) {
+        LockableResource resource = locks.get(resourceId);
+        return resource != null && resource.isLocked();
+}
+    
+public LockableResource getLockableResource(String resourceId) {
+        return locks.computeIfAbsent(resourceId, LockableResource::new);
+}
 }
