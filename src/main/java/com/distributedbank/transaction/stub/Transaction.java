@@ -1,20 +1,18 @@
 package com.distributedbank.transaction.stub;
 
-import com.distributedbank.common.Money;
-import java.math.BigDecimal;
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.util.UUID;
-import java.util.List;
-import java.util.ArrayList;
-import java.util.Objects;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
+
+import com.distributedbank.common.Money;
 
 public class Transaction {
 
