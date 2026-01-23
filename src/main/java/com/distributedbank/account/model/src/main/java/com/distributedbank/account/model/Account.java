@@ -1,23 +1,24 @@
 package com.distributedbank.account.model;
 
+import com.distributedbank.common.BaseEntity;
 import com.distributedbank.common.Money;
-import java.util.Date;
 
-public abstract class Account {
-    private String id;
-    private Money balance;
-    private AccountState state;
-    private Date createdAt;
+public abstract class Account extends BaseEntity {
+    protected Money balance;
+    protected AccountState state;
 
-    public Account(String id, Money balance, AccountState state, Date createdAt) {
-        this.id = id;
+    public Account(Money balance, AccountState state) {
+        super();  // Initializes id, createdAt, updatedAt from BaseEntity
+        if (balance == null) throw new IllegalArgumentException("Balance cannot be null");
+        if (state == null) throw new IllegalArgumentException("State cannot be null");
+
+        // Ensure the initial balance is non-negative
+        if (balance.getAmount().compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("Initial balance cannot be negative");
+        }
+
         this.balance = balance;
         this.state = state;
-        this.createdAt = createdAt;
-    }
-
-    public String getId() {
-        return id;
     }
 
     public Money getBalance() {
@@ -28,34 +29,58 @@ public abstract class Account {
         return state;
     }
 
-    public Date getCreatedAt() {
-        return createdAt;
-    }
-
     public void deposit(Money amount) {
-        if (state != AccountState.ACTIVE) {
-            throw new IllegalStateException("Account is not active");
-        }
+        ensureActive();
+        validateAmount(amount);
+        ensureSameCurrency(balance, amount);
+
         this.balance = this.balance.add(amount);
+        touch();
     }
 
     public void withdraw(Money amount) {
-        if (state != AccountState.ACTIVE) {
-            throw new IllegalStateException("Account is not active");
-        }
-        if (this.balance.getAmount() < amount.getAmount()) {
+        ensureActive();
+        validateAmount(amount);
+        ensureSameCurrency(balance, amount);
+
+        if (this.balance.getAmount().compareTo(amount.getAmount()) < 0) {
             throw new IllegalArgumentException("Insufficient balance");
         }
+
         this.balance = this.balance.subtract(amount);
+        touch();
     }
 
     public void freeze() {
         this.state = AccountState.FROZEN;
+        touch();
     }
 
     public void close() {
         this.state = AccountState.CLOSED;
+        touch();
     }
 
     public abstract double calculateInterest();
+
+    // Helper Methods
+    protected void ensureActive() {
+        if (state != AccountState.ACTIVE) {
+            throw new IllegalStateException("Account is not active");
+        }
+    }
+
+    protected void validateAmount(Money amount) {
+        if (amount == null) throw new IllegalArgumentException("Amount cannot be null");
+        if (amount.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+    }
+
+    protected void ensureSameCurrency(Money a, Money b) {
+        if (a.getCurrency() == null || b.getCurrency() == null) return;
+        if (!a.getCurrency().equals(b.getCurrency())) {
+            throw new IllegalArgumentException("Currency mismatch");
+        }
+    }
 }
