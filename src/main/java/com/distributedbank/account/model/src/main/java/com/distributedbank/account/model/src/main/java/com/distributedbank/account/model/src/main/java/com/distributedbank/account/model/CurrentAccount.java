@@ -4,7 +4,6 @@ import com.distributedbank.common.Money;
 
 public class CurrentAccount extends Account {
     private Money overdraftLimit;
-
     public CurrentAccount(Money balance, AccountState state, Money overdraftLimit) {
         super(balance, state);
         if (overdraftLimit == null) throw new IllegalArgumentException("Overdraft limit cannot be null");
