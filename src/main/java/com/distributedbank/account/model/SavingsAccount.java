@@ -4,7 +4,6 @@ import com.distributedbank.common.Money;
 
 public class SavingsAccount extends Account {
     private double interestRate;
-
     public SavingsAccount(Money balance, AccountState state, double interestRate) {
         super(balance, state);
         if (interestRate < 0) {
