@@ -2,7 +2,6 @@ package com.distributedbank.account.model;
 
 import com.distributedbank.common.BaseEntity;
 import com.distributedbank.common.Money;
-
 public abstract class Account extends BaseEntity {
     protected Money balance;
     protected AccountState state;
