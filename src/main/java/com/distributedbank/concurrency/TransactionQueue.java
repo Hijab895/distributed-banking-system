@@ -7,7 +7,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 public class TransactionQueue {
     private final Queue<Transaction> queue;
 
-    public TransactionQueue() {
+   public TransactionQueue() {
         this.queue = new ConcurrentLinkedQueue<>();
     }
 
