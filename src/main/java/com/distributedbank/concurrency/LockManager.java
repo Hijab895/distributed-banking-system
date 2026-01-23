@@ -5,10 +5,10 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class LockManager {
     private static LockManager instance;
-    private final Map<String, LockableResource> locks;
+    private final Map<String, LockableResource> locks = new ConcurrentHashMap<>();
     
-private LockManager() {
-        this.locks = new ConcurrentHashMap<>();
+private LockManager() { 
+       // this.locks = new ConcurrentHashMap<>(); 
 }
     
 public static synchronized LockManager getInstance() {
