@@ -1,13 +1,15 @@
 package com.distributedbank.account.model;
 
 import com.distributedbank.common.Money;
-import java.util.Date;
 
 public class SavingsAccount extends Account {
     private double interestRate;
 
-    public SavingsAccount(String id, Money balance, AccountState state, Date createdAt, double interestRate) {
-        super(id, balance, state, createdAt);
+    public SavingsAccount(Money balance, AccountState state, double interestRate) {
+        super(balance, state);
+        if (interestRate < 0) {
+            throw new IllegalArgumentException("Interest rate cannot be negative");
+        }
         this.interestRate = interestRate;
     }
 
@@ -16,11 +18,15 @@ public class SavingsAccount extends Account {
     }
 
     public void setInterestRate(double interestRate) {
+        if (interestRate < 0) {
+            throw new IllegalArgumentException("Interest rate cannot be negative");
+        }
         this.interestRate = interestRate;
+        touch();
     }
 
     @Override
     public double calculateInterest() {
-        return getBalance().getAmount() * interestRate;
+        return getBalance().getAmount().doubleValue() * interestRate;
     }
 }
