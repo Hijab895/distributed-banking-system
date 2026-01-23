@@ -1,13 +1,20 @@
 package com.distributedbank.account.model;
 
 import com.distributedbank.common.Money;
-import java.util.Date;
 
 public class CurrentAccount extends Account {
     private Money overdraftLimit;
 
-    public CurrentAccount(String id, Money balance, AccountState state, Date createdAt, Money overdraftLimit) {
-        super(id, balance, state, createdAt);
+    public CurrentAccount(Money balance, AccountState state, Money overdraftLimit) {
+        super(balance, state);
+        if (overdraftLimit == null) throw new IllegalArgumentException("Overdraft limit cannot be null");
+        if (overdraftLimit.getAmount().compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("Overdraft limit cannot be negative");
+        }
+        if (balance.getCurrency() != null && overdraftLimit.getCurrency() != null
+                && !balance.getCurrency().equals(overdraftLimit.getCurrency())) {
+            throw new IllegalArgumentException("Currency mismatch between balance and overdraft limit");
+        }
         this.overdraftLimit = overdraftLimit;
     }
 
@@ -16,24 +23,33 @@ public class CurrentAccount extends Account {
     }
 
     public void setOverdraftLimit(Money overdraftLimit) {
+        if (overdraftLimit == null) throw new IllegalArgumentException("Overdraft limit cannot be null");
+        if (overdraftLimit.getAmount().compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("Overdraft limit cannot be negative");
+        }
+        if (balance.getCurrency() != null && overdraftLimit.getCurrency() != null
+                && !balance.getCurrency().equals(overdraftLimit.getCurrency())) {
+            throw new IllegalArgumentException("Currency mismatch between balance and overdraft limit");
+        }
         this.overdraftLimit = overdraftLimit;
+        touch();
     }
 
     @Override
     public void withdraw(Money amount) {
-        if (getState() != AccountState.ACTIVE) {
-            throw new IllegalStateException("Account is not active");
-        }
-        
-        double availableBalance = getBalance().getAmount() + overdraftLimit.getAmount();
-        if (availableBalance < amount.getAmount()) {
+        ensureActive();
+        validateAmount(amount);
+        ensureSameCurrency(balance, amount);
+
+        // Available balance is balance + overdraft limit
+        double available = balance.getAmount().add(overdraftLimit.getAmount()).doubleValue();
+        if (available < amount.getAmount().doubleValue()) {
             throw new IllegalArgumentException("Insufficient balance including overdraft limit");
         }
-        
-        Money newBalance = getBalance().subtract(amount);
-        deposit(new Money(0, amount.getCurrency()));
-        super.withdraw(getBalance());
-        super.deposit(newBalance);
+
+        // Subtract from balance, potentially going negative
+        this.balance = this.balance.subtract(amount);
+        touch();
     }
 
     @Override
