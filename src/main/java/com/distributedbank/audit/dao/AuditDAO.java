@@ -1,8 +1,7 @@
-package com.distributedbank.audit;
+package com.distributedbank.audit.dao;
 
 import com.distributedbank.audit.model.*;
 import com.distributedbank.common.DatabaseManager;
-
 import java.sql.*;
 
 public class AuditDAO {
