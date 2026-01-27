@@ -1,0 +1,171 @@
+package com.distributedbank.account.dao;
+
+import com.distributedbank.account.model.*;
+import com.distributedbank.common.DatabaseManager;
+import com.distributedbank.common.Money;
+
+import java.sql.*;
+
+public class AccountDAO {
+
+    private Connection connection;
+    private CustomerDAO customerDAO;
+
+    public AccountDAO(CustomerDAO customerDAO) {
+        try {
+            this.connection = DatabaseManager.getConnection();
+            this.customerDAO = customerDAO;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Failed to connect to database", e);
+        }
+    }
+
+    /**
+     * Save a new account to the database
+     */
+    public void save(Account account, String branchId) {
+        if (account == null || account.getCustomer() == null) {
+            throw new IllegalArgumentException("Account and Customer cannot be null");
+        }
+
+        String query = "INSERT INTO accounts (id, created_at, updated_at, state, balance_amount, balance_currency, " +
+                "account_type, customer_id, branch_id, interest_rate, overdraft_limit_amount, overdraft_limit_currency) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+        try (PreparedStatement stmt = connection.prepareStatement(query)) {
+            stmt.setString(1, account.getId());
+            stmt.setString(2, account.getCreatedAt().toString());
+            stmt.setString(3, account.getUpdatedAt().toString());
+            stmt.setString(4, account.getState().name());
+            stmt.setBigDecimal(5, account.getBalance().getAmount());
+            stmt.setString(6, account.getBalance().getCurrency());
+
+            // Map to schema-compliant values: 'SAVINGS' or 'CURRENT'
+            if (account instanceof SavingsAccount) {
+                stmt.setString(7, "SAVINGS");
+            } else if (account instanceof CurrentAccount) {
+                stmt.setString(7, "CURRENT");
+            } else {
+                throw new IllegalArgumentException("Unknown account type");
+            }
+
+            stmt.setString(8, account.getCustomer().getId());
+            
+            // Set branch_id (can be null)
+            if (branchId != null) {
+                stmt.setString(9, branchId);
+            } else {
+                stmt.setNull(9, Types.VARCHAR);
+            }
+
+            // Set type-specific fields
+            if (account instanceof SavingsAccount) {
+                stmt.setDouble(10, ((SavingsAccount) account).getInterestRate());
+                stmt.setNull(11, Types.DECIMAL);
+                stmt.setNull(12, Types.VARCHAR);
+            } else if (account instanceof CurrentAccount) {
+                stmt.setNull(10, Types.DOUBLE);
+                stmt.setBigDecimal(11, ((CurrentAccount) account).getOverdraftLimit().getAmount());
+                stmt.setString(12, ((CurrentAccount) account).getOverdraftLimit().getCurrency());
+            }
+
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Failed to save account", e);
+        }
+    }
+
+    /**
+     * Find account by ID
+     */
+    public Account findById(String id) {
+        if (id == null || id.trim().isEmpty()) {
+            throw new IllegalArgumentException("Account ID cannot be null or empty");
+        }
+
+        String query = "SELECT * FROM accounts WHERE id = ?";
+        try (PreparedStatement stmt = connection.prepareStatement(query)) {
+            stmt.setString(1, id);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                return mapResultSetToAccount(rs);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Failed to find account by ID", e);
+        }
+        return null;
+    }
+
+    /**
+     * Update an existing account
+     */
+    public void update(Account account) {
+        if (account == null || account.getId() == null) {
+            throw new IllegalArgumentException("Account and Account ID cannot be null");
+        }
+
+        String query = "UPDATE accounts SET updated_at = ?, state = ?, balance_amount = ?, balance_currency = ?, " +
+                "interest_rate = ?, overdraft_limit_amount = ?, overdraft_limit_currency = ? WHERE id = ?";
+
+        try (PreparedStatement stmt = connection.prepareStatement(query)) {
+            stmt.setString(1, account.getUpdatedAt().toString());
+            stmt.setString(2, account.getState().name());
+            stmt.setBigDecimal(3, account.getBalance().getAmount());
+            stmt.setString(4, account.getBalance().getCurrency());
+
+            if (account instanceof SavingsAccount) {
+                stmt.setDouble(5, ((SavingsAccount) account).getInterestRate());
+                stmt.setNull(6, Types.DECIMAL);
+                stmt.setNull(7, Types.VARCHAR);
+            } else if (account instanceof CurrentAccount) {
+                stmt.setNull(5, Types.DOUBLE);
+                stmt.setBigDecimal(6, ((CurrentAccount) account).getOverdraftLimit().getAmount());
+                stmt.setString(7, ((CurrentAccount) account).getOverdraftLimit().getCurrency());
+            }
+
+            stmt.setString(8, account.getId());
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Failed to update account", e);
+        }
+    }
+
+    /**
+     * Map ResultSet to Account object
+     */
+    private Account mapResultSetToAccount(ResultSet rs) throws SQLException {
+        Money balance = new Money(rs.getBigDecimal("balance_amount"), rs.getString("balance_currency"));
+        AccountState state = AccountState.valueOf(rs.getString("state"));
+        String accountType = rs.getString("account_type");
+        String customerId = rs.getString("customer_id");
+
+        // Use CustomerDAO to fetch the actual customer
+        Customer customer = customerDAO.findById(customerId);
+        if (customer == null) {
+            throw new RuntimeException("Customer not found with ID: " + customerId);
+        }
+
+        Account account = null;
+
+        if ("SAVINGS".equals(accountType)) {
+            double interestRate = rs.getDouble("interest_rate");
+            account = new SavingsAccount(balance, state, interestRate);
+        } else if ("CURRENT".equals(accountType)) {
+            Money overdraftLimit = new Money(
+                    rs.getBigDecimal("overdraft_limit_amount"),
+                    rs.getString("overdraft_limit_currency")
+            );
+            account = new CurrentAccount(balance, state, overdraftLimit);
+        }
+
+        if (account != null) {
+            account.setCustomer(customer);
+        }
+
+        return account;
+    }
+}
