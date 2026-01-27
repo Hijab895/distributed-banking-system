@@ -1,6 +1,6 @@
 package com.distributedbank.bank.model;
 import com.distributedbank.common.BaseEntity;
-import com.distributedbank.transaction.stub.Transaction;
+import com.distributedbank.transaction.model.*;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -15,7 +15,7 @@ public class Ledger extends BaseEntity{
         return Collections.unmodifiableList(entries);
     }
     public void recordEntry(Transaction transaction) {// add ledger entry to ledger
-        LedgerEntry entry = LedgerEntry.fromTransction(transaction);
+        LedgerEntry entry = LedgerEntry.fromTransaction(transaction);
         this.entries.add(entry);
         touch();
     }}

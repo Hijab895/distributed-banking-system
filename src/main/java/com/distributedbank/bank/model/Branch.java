@@ -1,6 +1,8 @@
 package com.distributedbank.bank.model;
 import com.distributedbank.common.BaseEntity;
-import com.distributedbank.account.stub.*;
+import com.distributedbank.account.model.*;
+
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -12,6 +14,12 @@ public class Branch extends BaseEntity{ // constructors
         super();
         this.branchId = branchId;
         this.accounts = new ArrayList<>();
+    }
+    // Constructor for loading from DB (all fields)
+public Branch(String id, String branchId, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    super(id, createdAt, updatedAt);
+    this.branchId = branchId;
+    this.accounts = new ArrayList<>();
     }
 public String getBranchId() {// used by bank to find branches
     return branchId;

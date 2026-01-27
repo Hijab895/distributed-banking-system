@@ -1,22 +1,31 @@
 package com.distributedbank.bank.model;
 import com.distributedbank.common.BaseEntity;
-import com.distributedbank.transaction.stub.Transaction;
-
+import com.distributedbank.transaction.model.*;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public class Bank extends BaseEntity {
     private final String bankId;
     private final String name;
     private final List<Branch> branches;
 
-    public Bank(String bankId, String name) {// constructor
-        super();
+       // Constructor for creating a new Bank (auto-generate id and timestamps)
+    public Bank(String bankId, String name) {
+        super(UUID.randomUUID().toString(), LocalDateTime.now(), LocalDateTime.now());
         this.bankId = bankId;
         this.name = name;
         this.branches = new ArrayList<>();
     }
 
+    // Constructor for loading Bank from DB (all fields provided)
+    public Bank(String id, String bankId, String name, LocalDateTime createdAt, LocalDateTime updatedAt) {
+        super(id, createdAt, updatedAt);
+        this.bankId = bankId;
+        this.name = name;
+        this.branches = new ArrayList<>();
+    }
     public String getBankId() {//getter
         return bankId;
     }
@@ -45,5 +54,5 @@ public class Bank extends BaseEntity {
         transaction.execute();
         touch();
     }
-    
+   
 }
