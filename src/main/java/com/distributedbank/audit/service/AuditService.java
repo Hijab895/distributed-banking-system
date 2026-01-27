@@ -1,5 +1,6 @@
-package com.distributedbank.audit;
+package com.distributedbank.audit.service;
 
+import com.distributedbank.audit.dao.AuditDAO;
 import com.distributedbank.audit.model.*;
 import com.distributedbank.transaction.model.Transaction;
 import java.sql.SQLException;
