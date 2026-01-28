@@ -1,34 +1,49 @@
 package com.distributedbank.account.model;
 
-import java.math.BigDecimal;
+import com.distributedbank.common.Money;
 
 public class CurrentAccount extends Account {
+    private Money overdraftLimit;
 
-    private BigDecimal overdraftLimit;
-
-    public CurrentAccount(Customer customer, BigDecimal balance, String state, BigDecimal overdraftLimit) {
-        super(customer, balance, state); // Pass the customer and other data to Account constructor
+    public CurrentAccount(Money balance, AccountState state, Money overdraftLimit) {
+        super(balance, state);
         this.overdraftLimit = overdraftLimit;
     }
 
-    public BigDecimal getOverdraftLimit() {
-        return overdraftLimit;
-    }
+    public Money getOverdraftLimit() { return overdraftLimit; }
 
-    public void setOverdraftLimit(BigDecimal overdraftLimit) {
+    public void setOverdraftLimit(Money overdraftLimit) {
         this.overdraftLimit = overdraftLimit;
+        this.touch();
     }
 
     @Override
-    public void withdraw(BigDecimal amount) {
-        if (getBalance().add(overdraftLimit).compareTo(amount) < 0) {
-            throw new IllegalArgumentException("Insufficient funds, including overdraft");
+    public void withdraw(Money amount) {
+        if (getState() != AccountState.ACTIVE) {
+            throw new IllegalStateException("Account is not active");
+        }
+        Money availableBalance = getBalance().add(overdraftLimit);
+        if (availableBalance.isLessThan(amount)) {
+            throw new IllegalArgumentException("Insufficient funds including overdraft limit");
         }
         setBalance(getBalance().subtract(amount));
+        this.touch();
     }
 
     @Override
-    public void deposit(BigDecimal amount) {
+    public void deposit(Money amount) {
+        if (getState() == AccountState.CLOSED) {
+            throw new IllegalStateException("Cannot deposit to closed account");
+        }
+        if (!amount.isPositive()) {
+            throw new IllegalArgumentException("Deposit amount must be positive");
+        }
         setBalance(getBalance().add(amount));
+        this.touch();
+    }
+
+    @Override
+    public double calculateInterest() {
+        return 0.0;
     }
 }

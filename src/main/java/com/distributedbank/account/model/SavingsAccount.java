@@ -1,34 +1,48 @@
 package com.distributedbank.account.model;
 
-import java.math.BigDecimal;
+import com.distributedbank.common.Money;
 
 public class SavingsAccount extends Account {
+    private double interestRate;
 
-    private BigDecimal interestRate;
-
-    public SavingsAccount(Customer customer, BigDecimal balance, String state, BigDecimal interestRate) {
-        super(customer, balance, state); // Pass the customer and other data to Account constructor
+    public SavingsAccount(Money balance, AccountState state, double interestRate) {
+        super(balance, state);
         this.interestRate = interestRate;
     }
 
-    public BigDecimal getInterestRate() {
-        return interestRate;
-    }
+    public double getInterestRate() { return interestRate; }
 
-    public void setInterestRate(BigDecimal interestRate) {
+    public void setInterestRate(double interestRate) {
         this.interestRate = interestRate;
+        this.touch();
     }
 
     @Override
-    public void withdraw(BigDecimal amount) {
-        if (getBalance().compareTo(amount) < 0) {
+    public void withdraw(Money amount) {
+        if (getState() != AccountState.ACTIVE) {
+            throw new IllegalStateException("Account is not active");
+        }
+        if (getBalance().isLessThan(amount)) {
             throw new IllegalArgumentException("Insufficient funds");
         }
         setBalance(getBalance().subtract(amount));
+        this.touch();
     }
 
     @Override
-    public void deposit(BigDecimal amount) {
+    public void deposit(Money amount) {
+        if (getState() == AccountState.CLOSED) {
+            throw new IllegalStateException("Cannot deposit to closed account");
+        }
+        if (!amount.isPositive()) {
+            throw new IllegalArgumentException("Deposit amount must be positive");
+        }
         setBalance(getBalance().add(amount));
+        this.touch();
+    }
+
+    @Override
+    public double calculateInterest() {
+        return getBalance().getAmountAsDouble() * interestRate;
     }
 }
