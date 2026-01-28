@@ -11,22 +11,33 @@ import java.sql.Statement;
 public class DatabaseManager {
 
     private static final String DB_URL = "jdbc:sqlite:bank_system.db";
-    private static final String SCHEMA_FILE = "db/schema.sql";
-    
-    private static Connection instance = null;
+    private static final String SCHEMA_FILE = "db/schema.sql"; // define schema file path
+
+    private static Connection instance;
 
     private DatabaseManager() {}
 
+    /**
+     * Returns a singleton connection to the database.
+     * Ensures foreign keys are enabled.
+     */
     public static synchronized Connection getConnection() throws SQLException {
         if (instance == null || instance.isClosed()) {
             try {
+                // Load SQLite JDBC driver
                 Class.forName("org.sqlite.JDBC");
+
+                // Open the connection
                 instance = DriverManager.getConnection(DB_URL);
+
+                // Enable foreign key support
                 instance.createStatement().execute("PRAGMA foreign_keys = ON;");
-                
+
+                // Initialize schema only once, if tables do not exist
                 initializeDatabase(instance);
-                
+
                 System.out.println("Database connected: " + DB_URL);
+
             } catch (ClassNotFoundException e) {
                 throw new SQLException("SQLite Driver not found.", e);
             }
@@ -34,18 +45,33 @@ public class DatabaseManager {
         return instance;
     }
 
+    /**
+     * Initializes the database schema from SCHEMA_FILE.
+     * Does NOT re-run schema on every new connection.
+     */
     private static void initializeDatabase(Connection conn) {
-        try (Statement stmt = conn.createStatement()) {
-            if (Files.exists(Paths.get(SCHEMA_FILE))) {
-                String sql = new String(Files.readAllBytes(Paths.get(SCHEMA_FILE)));
-                stmt.execute(sql);
-            } else {
-                System.out.println("Schema file not found at " + SCHEMA_FILE + " - Skipping auto-init.");
+    try {
+        if (Files.exists(Paths.get(SCHEMA_FILE))) {
+            String sql = new String(Files.readAllBytes(Paths.get(SCHEMA_FILE)));
+            String[] statements = sql.split(";"); // Split by semicolon
+
+            try (Statement stmt = conn.createStatement()) {
+                for (String s : statements) {
+                    if (!s.trim().isEmpty()) {
+                        stmt.execute(s.trim());
+                    }
+                }
             }
-        } catch (IOException | SQLException e) {
-            System.out.println("Database check: Tables already exist or schema error.");
+
+            System.out.println("Database schema checked/initialized.");
+        } else {
+            System.out.println("Schema file not found at " + SCHEMA_FILE);
         }
+    } catch (IOException e) {
+        throw new RuntimeException("Failed to read schema file: " + SCHEMA_FILE, e);
+    } catch (SQLException e) {
+        System.out.println("Database check: Tables already exist or schema error. Continuing...");
     }
 }
-// Manages connection the SQLite database (bank_system.db). It automatically initializes the database schema from db/schema.sql on startup and enforces strict Foreign Key constraints to ensure data integrity.
-//Used By: It is used exclusively by the Data Access Layer: BankDAO,BranchDAO,AccountDAO,TransactionDAO,AuditDAO.
+    
+}

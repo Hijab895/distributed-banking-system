@@ -4,7 +4,7 @@ import com.distributedbank.account.model.Account;
 import com.distributedbank.audit.service.AuditService;
 import com.distributedbank.common.Money;
 import com.distributedbank.concurrency.*;
-import com.distributedbank.failure.FailureSimulator;
+import com.distributedbank.failure.model.FailureSimulator;
 
 public class InterBankTransaction extends Transaction {
 
@@ -30,12 +30,17 @@ public class InterBankTransaction extends Transaction {
         }
 
         setState(TransactionState.PENDING);
+        DeadlockDetector deadlockDetector = DeadlockDetector.getInstance();
 
-        if (DeadlockDetector.detectDeadlock()) {
+        if (deadlockDetector.detectDeadlock()) {  // ✅ use the instance
             throw new Exception("Potential deadlock detected");
         }
 
-        LockManager.acquireLock(sourceAccount.getId());
+        LockManager lockManager = LockManager.getInstance();
+
+        lockManager.acquireLock(sourceAccount.getId());  // ✅ use instance
+
+
         try {
             // 1. Debit local source account
             sourceAccount.withdraw(amount);
@@ -58,10 +63,11 @@ public class InterBankTransaction extends Transaction {
         } catch (Exception e) {
             rollback();
             fail(e.getMessage());
-            FailureSimulator.simulateNetworkFailure();  // optional chaos testing
+            FailureSimulator.getInstance().simulateNetworkFailure();  // optional chaos testing
             throw e;
         } finally {
-            LockManager.releaseLock(sourceAccount.getId());
+           lockManager.releaseLock(sourceAccount.getId());  // ✅ use instance
+            
         }
     }
 

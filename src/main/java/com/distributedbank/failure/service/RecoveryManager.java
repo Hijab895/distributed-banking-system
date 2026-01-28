@@ -13,7 +13,7 @@ public class RecoveryManager {
      * Reverses all operations
      */
     public void rollbackTransaction(Transaction transaction) {
-        System.out.println("Rolling back transaction: " + transaction.getTransactionId());
+        System.out.println("Rolling back transaction: " + transaction.getId());
 
         // Call transaction's rollback method
         transaction.rollback();

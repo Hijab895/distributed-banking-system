@@ -93,5 +93,21 @@ public class BankDAO {
     }
     return branches;
 }
+    public List<Bank> findAllBanks() {
+        String sql = "SELECT id, bank_identifier, name, created_at, updated_at FROM banks";
+        List<Bank> banks = new ArrayList<>();
+        try (Connection connection = DatabaseManager.getConnection();
+             Statement stmt = connection.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+
+            while (rs.next()) {
+                banks.add(mapRowToBank(rs));
+            }
+            return banks;
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to list banks", e);
+        }
+    }
 
 }

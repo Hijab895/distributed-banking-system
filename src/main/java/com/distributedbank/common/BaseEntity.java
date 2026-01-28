@@ -11,6 +11,11 @@ public abstract class BaseEntity implements Identifiable, TimeStamped {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = this.createdAt;
     }
+    public BaseEntity(String id, LocalDateTime createdAt, LocalDateTime updatedAt) {
+        this.id = id;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+    }
 
     @Override
     public String getId() {

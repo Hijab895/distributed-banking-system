@@ -1,18 +1,25 @@
 package com.distributedbank.transaction.service;
 
+import com.distributedbank.account.dao.AccountDAO;
 import com.distributedbank.audit.service.AuditService;
 import com.distributedbank.transaction.model.Transaction;
 import com.distributedbank.transaction.model.TransactionState;
 import com.distributedbank.transaction.dao.TransactionDAO;
 import com.distributedbank.transaction.service.TransactionValidator;
 import com.distributedbank.concurrency.DeadlockDetector;
-import com.distributedbank.failure.FailureService;
+import com.distributedbank.failure.service.FailureService;
+import com.distributedbank.failure.service.RecoveryManager;
 
 import java.lang.reflect.Method;
 
 public class TransactionService {
 
-    private final TransactionDAO dao = new TransactionDAO();
+    private final TransactionDAO dao;
+
+    public TransactionService(AccountDAO accountDAO) {
+    this.dao = new TransactionDAO(accountDAO);
+}
+
     private final TransactionValidator validator = new TransactionValidator();
 
     public void initiateTransaction(Transaction t) {
@@ -49,8 +56,9 @@ public class TransactionService {
         }
 
         try {
-            if (DeadlockDetector.detectDeadlock()) {
-                throw new Exception("Deadlock detected");
+            DeadlockDetector deadlockDetector = DeadlockDetector.getInstance();
+            if (deadlockDetector.detectDeadlock()) {
+            throw new Exception("Deadlock detected");
             }
 
             t.execute();
@@ -62,7 +70,8 @@ public class TransactionService {
             rollbackTransaction(t);
             t.fail("Processing failed: " + e.getMessage());
             try { dao.updateState(t); } catch (Exception ignored) {}
-            FailureService.handleFailure(t);
+            FailureService failureService = new FailureService(new RecoveryManager());
+            failureService.handleFailure(t, e);
             AuditService.recordTransaction(t, "Transaction failed");
         }
     }

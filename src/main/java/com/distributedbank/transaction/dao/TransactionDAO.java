@@ -14,6 +14,10 @@ import java.sql.*;
 import java.time.LocalDateTime;
 
 public class TransactionDAO {
+    private final AccountDAO accountDAO;
+    public TransactionDAO(AccountDAO accountDAO) {
+        this.accountDAO = accountDAO;
+    }
 
     public void save(Transaction t) throws SQLException {
         String sql = """
@@ -116,7 +120,6 @@ public class TransactionDAO {
             LocalDateTime createdAt = rs.getTimestamp("created_at").toLocalDateTime();
             LocalDateTime updatedAt = rs.getTimestamp("updated_at").toLocalDateTime();
 
-            AccountDAO accountDAO = new AccountDAO();
             Account sourceAccount = accountDAO.findById(sourceId);
             Account destinationAccount = accountDAO.findById(destId);
 

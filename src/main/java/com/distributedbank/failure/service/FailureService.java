@@ -11,11 +11,11 @@ import com.distributedbank.common.exceptions.SystemCrashException;
 public class FailureService {
 
     private RecoveryManager recoveryManager;
-    private AuditService auditService;
+   
 
-    public FailureService(RecoveryManager recoveryManager, AuditService auditService) {
+    public FailureService(RecoveryManager recoveryManager) {
         this.recoveryManager = recoveryManager;
-        this.auditService = auditService;
+       
     }
 
     /**
@@ -34,7 +34,8 @@ public class FailureService {
         }
 
         // Step 3: Log the failure (AuditService will handle this)
-        // auditService.recordFailure(transaction, failureException);
+        AuditService.logFailure(transaction, failureException.getMessage());
+
 
         // Step 4: Notify user
         System.out.println("Your amount was not able to transfer. " + failureException.getMessage());

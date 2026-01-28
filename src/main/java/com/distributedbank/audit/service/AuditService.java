@@ -29,14 +29,14 @@ public class AuditService {
         saveAsync(log);
     }
 
-    public static void logFailure(String failureType, String contextMessage) {
-        FailureLog log = new FailureLog(
-            "System Failure: " + contextMessage,
-            failureType,
-            null
-        );
-        saveAsync(log);
-    }
+    public static void logFailure(Transaction tx, String contextMessage) {
+    FailureLog log = new FailureLog(
+        "System Failure: " + contextMessage,
+        "SYSTEM_FAILURE",
+        tx.getId()
+    );
+    saveAsync(log);
+}
 
     public static void logTransactionFailure(Transaction tx, String failureReason) {
         FailureLog log = new FailureLog(

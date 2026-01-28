@@ -13,7 +13,7 @@ public class ConcurrentTransactionExecutor {
                 t.execute();
             } catch (Exception e) {
                 System.err.println("Transaction failed: " + e.getMessage());
-                t.markFailed(e);
+                t.fail(e.getMessage());
             }
         });
         threads.add(thread);

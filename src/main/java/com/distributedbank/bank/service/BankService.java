@@ -1,6 +1,7 @@
 package com.distributedbank.bank.service;
 
 import com.distributedbank.account.dao.AccountDAO;
+import com.distributedbank.account.dao.CustomerDAO;
 import com.distributedbank.bank.dao.BankDAO;
 import com.distributedbank.bank.dao.BranchDAO;
 import com.distributedbank.bank.dao.LedgerEntryDAO;
@@ -21,8 +22,9 @@ public class BankService {
     this.branchDAO = new BranchDAO();
     this.ledgerEntryDAO = new LedgerEntryDAO();
     this.ledger = new Ledger();
-    this.accountDAO = new AccountDAO();  // correctly assigned
-}
+    CustomerDAO customerDAO = new CustomerDAO();  // create customerDAO
+    this.accountDAO = new AccountDAO(customerDAO);} // pass it to AccountDAO
+    
 
     public BankDAO getBankDAO() { return bankDAO; }
     public Ledger getLedger() { return ledger; }

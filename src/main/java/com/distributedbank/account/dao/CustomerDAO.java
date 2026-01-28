@@ -7,16 +7,10 @@ import java.sql.*;
 
 public class CustomerDAO {
 
-    private Connection connection;
+    
 
-    public CustomerDAO() {
-        try {
-            this.connection = DatabaseManager.getConnection();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            throw new RuntimeException("Failed to connect to database", e);
-        }
-    }
+    public CustomerDAO() {}
+       
 
     /**
      * Save a new customer to the database
@@ -28,7 +22,8 @@ public class CustomerDAO {
 
         String query = "INSERT INTO customers (id, created_at, updated_at, full_name, password_hash) VALUES (?, ?, ?, ?, ?)";
 
-        try (PreparedStatement stmt = connection.prepareStatement(query)) {
+        try (Connection connection = DatabaseManager.getConnection();
+            PreparedStatement stmt = connection.prepareStatement(query)) { 
             stmt.setString(1, customer.getId());
             stmt.setString(2, customer.getCreatedAt().toString());
             stmt.setString(3, customer.getUpdatedAt().toString());
@@ -50,7 +45,8 @@ public class CustomerDAO {
         }
 
         String query = "SELECT * FROM customers WHERE id = ?";
-        try (PreparedStatement stmt = connection.prepareStatement(query)) {
+        try (Connection connection = DatabaseManager.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(query)) { 
             stmt.setString(1, id);
             ResultSet rs = stmt.executeQuery();
             if (rs.next()) {
@@ -77,7 +73,8 @@ public class CustomerDAO {
 
         String query = "UPDATE customers SET updated_at = ?, full_name = ?, password_hash = ? WHERE id = ?";
 
-        try (PreparedStatement stmt = connection.prepareStatement(query)) {
+        try (Connection connection = DatabaseManager.getConnection();   
+             PreparedStatement stmt = connection.prepareStatement(query)) {
             stmt.setString(1, customer.getUpdatedAt().toString());
             stmt.setString(2, customer.getFullName());
             stmt.setString(3, customer.getPasswordHash());
@@ -98,7 +95,8 @@ public class CustomerDAO {
         }
 
         String query = "DELETE FROM customers WHERE id = ?";
-        try (PreparedStatement stmt = connection.prepareStatement(query)) {
+        try (Connection connection = DatabaseManager.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(query)) {
             stmt.setString(1, id);
             stmt.executeUpdate();
         } catch (SQLException e) {

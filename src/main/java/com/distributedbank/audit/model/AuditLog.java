@@ -1,4 +1,4 @@
-package com.distributedbank.audit;
+package com.distributedbank.audit.model;
 
 import com.distributedbank.common.BaseEntity;
 import java.time.LocalDateTime;

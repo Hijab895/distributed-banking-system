@@ -11,7 +11,7 @@ import java.util.Random;
  * @version 1.0
  */
 public class FailureSimulator {
-
+    private static final FailureSimulator instance = new FailureSimulator();
     // Attributes
     private Random random;
     private double failureRate;
@@ -27,20 +27,19 @@ public class FailureSimulator {
      * Constructor with custom failure rate
      * @param failureRate Probability of failure (0.0 to 1.0)
      */
-    public FailureSimulator(double failureRate) {
+    private FailureSimulator() {
         this.random = new Random();
-        this.failureRate = failureRate;
+        this.failureRate = DEFAULT_FAILURE_RATE;
         this.isEnabled = true;
         this.networkFailure = new NetworkFailure();
         this.partialFailure = new PartialFailure();
         this.crashFailure = new CrashFailure();
     }
 
-    /**
-     * Default constructor with 10% failure rate
-     */
-    public FailureSimulator() {
-        this(DEFAULT_FAILURE_RATE);
+   
+
+    public static FailureSimulator getInstance() {
+        return instance;
     }
 
     /**
@@ -78,8 +77,9 @@ public class FailureSimulator {
      * @return true if failure should occur
      */
     private boolean shouldTriggerFailure() {
-        return isEnabled && random.nextDouble() < failureRate;
-    }
+    return isEnabled && java.util.concurrent.ThreadLocalRandom.current().nextDouble() < failureRate;
+}
+
 
     /**
      * Enable or disable failure simulation

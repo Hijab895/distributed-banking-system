@@ -1,4 +1,4 @@
-package com.distributedbank.audit;
+package com.distributedbank.audit.model;
 
 public class FailureLog extends AuditLog {
 

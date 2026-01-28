@@ -26,24 +26,25 @@ public class IntraBankTransaction extends Transaction {
         String lock1 = sourceId.compareTo(destId) < 0 ? sourceId : destId;
         String lock2 = sourceId.compareTo(destId) < 0 ? destId : sourceId;
 
-        LockManager.acquireLock(lock1);
+        LockManager lockManager = LockManager.getInstance();
+
+        lockManager.acquireLock(lock1);
         try {
-            LockManager.acquireLock(lock2);
+            lockManager.acquireLock(lock2);
             try {
                 sourceAccount.withdraw(amount);
                 sourceDebited = true;
+        destinationAccount.deposit(amount);
+        destinationCredited = true;
 
-                destinationAccount.deposit(amount);
-                destinationCredited = true;
-
-                complete();
-            } finally {
-                LockManager.releaseLock(lock2);
-            }
-        } finally {
-            LockManager.releaseLock(lock1);
-        }
+        complete();
+    }   finally {
+        lockManager.releaseLock(lock2);
     }
+}       finally {
+        lockManager.releaseLock(lock1);}
+    }
+
 
     @Override
     public boolean isValid() {
@@ -52,5 +53,4 @@ public class IntraBankTransaction extends Transaction {
                 && sourceAccount.getState() == AccountState.ACTIVE
                 && destinationAccount.getState() == AccountState.ACTIVE
                 && !sourceAccount.getId().equals(destinationAccount.getId());
-    }
-}
+    }}

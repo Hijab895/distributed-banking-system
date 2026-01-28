@@ -18,6 +18,13 @@ public class Bank extends BaseEntity {
         this.name = name;
         this.branches = new ArrayList<>();
     }
+    public Bank(String id, String bankId, String name) {
+    super(id, LocalDateTime.now(), LocalDateTime.now());
+    this.bankId = bankId;
+    this.name = name;
+    this.branches = new ArrayList<>();
+}
+
 
     // Constructor for loading Bank from DB (all fields provided)
     public Bank(String id, String bankId, String name, LocalDateTime createdAt, LocalDateTime updatedAt) {
@@ -51,7 +58,14 @@ public class Bank extends BaseEntity {
         if (transaction == null) {
             throw new IllegalArgumentException("Transaction cannot be null");
         }
+        try {
         transaction.execute();
+    } catch (Exception e) {
+        // Handle the exception (log it, rethrow as runtime, etc.)
+        System.err.println("Transaction failed: " + e.getMessage());
+        // optionally, you can rethrow as unchecked if needed:
+        // throw new RuntimeException(e);
+    }
         touch();
     }
    

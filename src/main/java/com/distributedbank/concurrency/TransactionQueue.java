@@ -20,7 +20,7 @@ public void processNext() {
                 t.execute();
             } catch (Exception e) {
                 System.err.println("Transaction failed in queue: " + e.getMessage());
-                t.markFailed(e);          }
+                t.fail(e.getMessage());          }
         }
     }
 }
