@@ -5,3 +5,4 @@ public enum AccountState {
     FROZEN,
     CLOSED
 }
+
