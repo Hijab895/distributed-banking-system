@@ -26,6 +26,11 @@ public abstract class Account extends BaseEntity {
         this.touch();
     }
 
+    // CRITICAL FIX: Make setId public for DAO to set ID from database
+    public void setId(String id) {
+        super.setId(id);
+    }
+
     public void deposit(Money amount) {
         if (state == AccountState.CLOSED) {
             throw new IllegalStateException("Cannot deposit to closed account");
