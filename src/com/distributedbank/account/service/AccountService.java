@@ -1,96 +1,121 @@
-package com.distributedbank.account.service;
+package com.distributedbank.account.dao;
 
-import com.distributedbank.account.dao.AccountDAO;
-import com.distributedbank.account.dao.CustomerDAO;
-import com.distributedbank.account.model.*;
-import com.distributedbank.common.Money;
-import com.distributedbank.audit.service.AuditService;
+import com.distributedbank.account.model.Customer;
+import com.distributedbank.common.DatabaseManager;
 
-public class AccountService {
+import java.sql.*;
 
-    private AccountDAO accountDAO;
-    private CustomerDAO customerDAO;
-    private AuditService auditService;
+public class CustomerDAO {
 
-    public AccountService(AccountDAO accountDAO, CustomerDAO customerDAO, AuditService auditService) {
-        this.accountDAO = accountDAO;
-        this.customerDAO = customerDAO;
-        this.auditService = auditService;
-    }
+    public CustomerDAO() {}
 
     /**
-     * Open a new account
-     * First saves customer, then creates and saves account
+     * Save a new customer to the database
      */
-    public Account openAccount(String type, Customer customer) {
+    public void save(Customer customer) {
         if (customer == null) {
             throw new IllegalArgumentException("Customer cannot be null");
         }
 
-        // First, save the customer to database
-        customerDAO.save(customer);
+        String query = "INSERT INTO customers (id, created_at, updated_at, full_name, password_hash) VALUES (?, ?, ?, ?, ?)";
 
-        Account account = null;
-        Money initialBalance = new Money(java.math.BigDecimal.ZERO, "USD");
-
-        if ("SAVINGS".equals(type)) {
-            account = new SavingsAccount(initialBalance, AccountState.ACTIVE, 0.03);
-        } else if ("CURRENT".equals(type)) {
-            Money overdraftLimit = new Money(java.math.BigDecimal.valueOf(1000), "USD");
-            account = new CurrentAccount(initialBalance, AccountState.ACTIVE, overdraftLimit);
-        } else {
-            throw new IllegalArgumentException("Invalid account type");
+        try (Connection connection = DatabaseManager.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(query)) {
+            stmt.setString(1, customer.getId());
+            stmt.setString(2, customer.getCreatedAt().toString());
+            stmt.setString(3, customer.getUpdatedAt().toString());
+            stmt.setString(4, customer.getFullName());
+            stmt.setString(5, customer.getPasswordHash());
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Failed to save customer", e);
         }
-
-        account.setCustomer(customer);
-        accountDAO.save(account, null); // branchId can be null
-
-        return account;
     }
 
     /**
-     * Close an account
+     * Find customer by ID
      */
-    public void closeAccount(String accountId) {
-        Account account = accountDAO.findById(accountId);
-        if (account == null) {
-            throw new IllegalArgumentException("Account not found");
+    public Customer findById(String id) {
+        if (id == null || id.trim().isEmpty()) {
+            throw new IllegalArgumentException("Customer ID cannot be null or empty");
         }
 
-        account.close();
-        accountDAO.update(account);
+        String query = "SELECT * FROM customers WHERE id = ?";
+        try (Connection connection = DatabaseManager.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(query)) {
+            stmt.setString(1, id);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                // Read data from ResultSet
+                String customerId = rs.getString("id");
+                String fullName = rs.getString("full_name");
+                String passwordHash = rs.getString("password_hash");
+
+                // Create customer object
+                Customer customer = new Customer(
+                        fullName,
+                        "", // email not in schema
+                        passwordHash
+                );
+
+                // CRITICAL FIX: Restore the ID from database
+                // Without this, the customer has a new random UUID and updates will fail
+                customer.setId(customerId);
+
+                return customer;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Failed to find customer by ID", e);
+        }
+        return null;
     }
 
     /**
-     * Deposit money into account
+     * Update an existing customer
      */
-    public void deposit(String accountId, Money amount) {
-        Account account = accountDAO.findById(accountId);
-        if (account == null) {
-            throw new IllegalArgumentException("Account not found");
+    public void update(Customer customer) {
+        if (customer == null || customer.getId() == null) {
+            throw new IllegalArgumentException("Customer and Customer ID cannot be null");
         }
 
-        account.deposit(amount);
-        accountDAO.update(account);
+        String query = "UPDATE customers SET updated_at = ?, full_name = ?, password_hash = ? WHERE id = ?";
+
+        try (Connection connection = DatabaseManager.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(query)) {
+            stmt.setString(1, customer.getUpdatedAt().toString());
+            stmt.setString(2, customer.getFullName());
+            stmt.setString(3, customer.getPasswordHash());
+            stmt.setString(4, customer.getId());
+
+            int rowsAffected = stmt.executeUpdate();
+
+            if (rowsAffected == 0) {
+                throw new RuntimeException("No customer found with ID: " + customer.getId());
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Failed to update customer", e);
+        }
     }
 
     /**
-     * Withdraw money from account
+     * Delete a customer
      */
-    public void withdraw(String accountId, Money amount) {
-        Account account = accountDAO.findById(accountId);
-        if (account == null) {
-            throw new IllegalArgumentException("Account not found");
+    public void delete(String id) {
+        if (id == null || id.trim().isEmpty()) {
+            throw new IllegalArgumentException("Customer ID cannot be null or empty");
         }
 
-        account.withdraw(amount);
-        accountDAO.update(account);
-    }
-
-    /**
-     * Get account by ID
-     */
-    public Account getAccount(String accountId) {
-        return accountDAO.findById(accountId);
+        String query = "DELETE FROM customers WHERE id = ?";
+        try (Connection connection = DatabaseManager.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(query)) {
+            stmt.setString(1, id);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Failed to delete customer", e);
+        }
     }
 }
