@@ -1,6 +1,7 @@
 package com.distributedbank.transaction.controller;
 
 import com.distributedbank.account.dao.AccountDAO;
+import com.distributedbank.account.dao.CustomerDAO;
 import com.distributedbank.account.model.Account;
 import com.distributedbank.account.model.AccountState;
 import com.distributedbank.common.DatabaseInitializer;
@@ -17,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class TransactionControllerTest {
-
+    private CustomerDAO customerDAO;
     private AccountDAO accountDAO;
     private TransactionController controller;
 
@@ -27,7 +28,7 @@ public class TransactionControllerTest {
     @BeforeAll
     void initDatabase() throws SQLException {
         DatabaseInitializer.initializeDatabase();
-        accountDAO = new AccountDAO(null); // pass null if CustomerDAO is not needed for these tests
+        accountDAO = new AccountDAO(customerDAO); // pass null if CustomerDAO is not needed for these tests
         controller = new TransactionController(accountDAO);
     }
 

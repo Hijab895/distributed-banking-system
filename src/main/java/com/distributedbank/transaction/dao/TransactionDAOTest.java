@@ -1,5 +1,6 @@
 package com.distributedbank.transaction.dao;
 
+import com.distributedbank.account.dao.CustomerDAO;
 import com.distributedbank.account.model.Account;
 import com.distributedbank.account.model.AccountState;
 import com.distributedbank.account.dao.AccountDAO;
@@ -31,7 +32,7 @@ public class TransactionDAOTest {
         DatabaseInitializer.initializeDatabase();
 
         // Use the real DAO
-        accountDAO = new AccountDAO(null); // null if CustomerDAO not needed for simple account creation
+        accountDAO = new AccountDAO(new CustomerDAO()); // null if CustomerDAO not needed for simple account creation
         transactionDAO = new TransactionDAO(accountDAO);
     }
 
