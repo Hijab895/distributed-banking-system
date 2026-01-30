@@ -24,12 +24,11 @@ public class BankService {
     this.ledger = new Ledger();
     CustomerDAO customerDAO = new CustomerDAO();  // create customerDAO
     this.accountDAO = new AccountDAO(customerDAO);} // pass it to AccountDAO
-    
-
+        
     public BankDAO getBankDAO() { return bankDAO; }
-    public Ledger getLedger() { return ledger; }
+    public BranchDAO getBranchDAO() { return branchDAO; }
     public AccountDAO getAccountDAO() { return accountDAO; }
-
+    public Ledger getLedger() { return ledger; }   
     /**
      * Create a new account in the specified bank branch.
      * Automatically loads branch from DB if not present in Bank object.
@@ -76,4 +75,23 @@ public class BankService {
         // Optionally, validate bankId & branchId
         return accountDAO.findById(accountId);
     }
+    public void createBranch(String bankIdentifier, String branchIdentifier) {
+
+    if (branchIdentifier == null || branchIdentifier.isBlank()) {
+        throw new IllegalArgumentException("Branch identifier cannot be empty");
+    }
+
+    Bank bank = bankDAO.findByBankIdentifier(bankIdentifier)
+            .orElseThrow(() ->
+                    new IllegalArgumentException("Bank not found: " + bankIdentifier));
+
+    Branch branch = new Branch(branchIdentifier);
+
+    // attach branch to bank (in-memory consistency)
+    bank.createBranch(branch);
+
+    // persist branch
+    branchDAO.saveBranch(branch, bank.getId());
+}
+
 }

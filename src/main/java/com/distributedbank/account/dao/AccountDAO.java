@@ -5,6 +5,7 @@ import com.distributedbank.common.DatabaseManager;
 import com.distributedbank.common.Money;
 
 import java.sql.*;
+import java.math.BigDecimal;
 
 public class AccountDAO {
 
@@ -13,6 +14,10 @@ public class AccountDAO {
     public AccountDAO(CustomerDAO customerDAO) {
         this.customerDAO = customerDAO;
     }
+    public CustomerDAO getCustomerDAO() {
+    return this.customerDAO;
+}
+
 
     /**
      * Save a new account to the database
@@ -95,10 +100,19 @@ public class AccountDAO {
                 stmt.setNull(5, Types.DOUBLE);
                 stmt.setBigDecimal(6, ((CurrentAccount) account).getOverdraftLimit().getAmount());
                 stmt.setString(7, ((CurrentAccount) account).getOverdraftLimit().getCurrency());
+            } else {
+                stmt.setNull(5, Types.DOUBLE);
+                stmt.setNull(6, Types.DECIMAL);
+                stmt.setNull(7, Types.VARCHAR);
             }
 
             stmt.setString(8, account.getId());
-            stmt.executeUpdate();
+            int rowsAffected = stmt.executeUpdate();
+
+            if (rowsAffected == 0) {
+                throw new RuntimeException("No account found with ID: " + account.getId());
+            }
+
         } catch (SQLException e) {
             e.printStackTrace();
             throw new RuntimeException("Failed to update account", e);
@@ -126,9 +140,23 @@ public class AccountDAO {
             rs = stmt.executeQuery();
 
             if (rs.next()) {
-                // Materialize account data
+                // Read ALL data from ResultSet FIRST
+                String accountId = rs.getString("id");
                 String accountType = rs.getString("account_type");
                 String customerId = rs.getString("customer_id");
+                BigDecimal balanceAmount = rs.getBigDecimal("balance_amount");
+                String balanceCurrency = rs.getString("balance_currency");
+                String stateStr = rs.getString("state");
+                Double interestRate = null;
+                BigDecimal overdraftAmount = null;
+                String overdraftCurrency = null;
+
+                if ("SAVINGS".equals(accountType)) {
+                    interestRate = rs.getDouble("interest_rate");
+                } else if ("CURRENT".equals(accountType)) {
+                    overdraftAmount = rs.getBigDecimal("overdraft_limit_amount");
+                    overdraftCurrency = rs.getString("overdraft_limit_currency");
+                }
 
                 // Fetch customer using separate connection
                 Customer customer = customerDAO.findById(customerId);
@@ -136,24 +164,26 @@ public class AccountDAO {
                     throw new RuntimeException("Customer not found with ID: " + customerId);
                 }
 
-                Money balance = new Money(rs.getBigDecimal("balance_amount"), rs.getString("balance_currency"));
-                AccountState state = AccountState.valueOf(rs.getString("state"));
+                Money balance = new Money(balanceAmount, balanceCurrency);
+                AccountState state = AccountState.valueOf(stateStr);
                 Account account;
 
                 if ("SAVINGS".equals(accountType)) {
-                    double interestRate = rs.getDouble("interest_rate");
                     account = new SavingsAccount(balance, state, interestRate);
                 } else if ("CURRENT".equals(accountType)) {
-                    Money overdraftLimit = new Money(
-                            rs.getBigDecimal("overdraft_limit_amount"),
-                            rs.getString("overdraft_limit_currency")
-                    );
+                    Money overdraftLimit = new Money(overdraftAmount, overdraftCurrency);
                     account = new CurrentAccount(balance, state, overdraftLimit);
                 } else {
                     throw new RuntimeException("Unknown account type: " + accountType);
                 }
 
                 account.setCustomer(customer);
+
+                // CRITICAL FIX: Restore the ID from database
+                // Without this line, the account has a random UUID generated in BaseEntity constructor
+                // and update() will fail because it uses the wrong ID
+                account.setId(accountId);
+
                 return account;
             }
 

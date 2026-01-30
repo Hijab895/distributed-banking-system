@@ -24,16 +24,12 @@ public LedgerEntry(String id, String entryId, Money amount, String transactionRe
     this.timestamp = createdAt;
     this.transactionRefId = transactionRefId;
     }
-
-
-
-
 public static LedgerEntry fromTransaction(Transaction transaction) {
         if (transaction == null) {
             throw new IllegalArgumentException("Transaction cannot be null");
         }
         return new LedgerEntry(
-                transaction.getId(),           // entryId
+                java.util.UUID.randomUUID().toString(),            // entryId
                 transaction.getAmount(),       // amount
                 transaction.getId()            // transactionRefId points to transaction
         );

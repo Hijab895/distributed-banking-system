@@ -18,14 +18,7 @@ public class Bank extends BaseEntity {
         this.name = name;
         this.branches = new ArrayList<>();
     }
-    public Bank(String id, String bankId, String name) {
-    super(id, LocalDateTime.now(), LocalDateTime.now());
-    this.bankId = bankId;
-    this.name = name;
-    this.branches = new ArrayList<>();
-}
-
-
+   
     // Constructor for loading Bank from DB (all fields provided)
     public Bank(String id, String bankId, String name, LocalDateTime createdAt, LocalDateTime updatedAt) {
         super(id, createdAt, updatedAt);

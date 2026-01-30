@@ -19,4 +19,9 @@ public Optional<Bank> getBankByIdentifier(String bankIdentifier){
 }
 public List <Bank> getAllBanks(){
     return bankService.getBankDAO().findAllBanks();
-}}
+}
+public void createBranch(String bankIdentifier, String branchIdentifier) {
+    bankService.createBranch(bankIdentifier, branchIdentifier);
+}
+
+}

@@ -34,7 +34,7 @@ public class LedgerEntryDAO {
     }
 
     public LedgerEntry findById(String id) {
-        String sql = "SELECT * FROM ledger_entries WHERE id = ?";
+        String sql = "SELECT * FROM ledger_entries WHERE entry_identifier = ?";
         try (Connection connection = DatabaseManager.getConnection();
              PreparedStatement stmt = connection.prepareStatement(sql)) {
 
@@ -68,7 +68,7 @@ public class LedgerEntryDAO {
     }
 
     public void deleteById(String id) {
-        String sql = "DELETE FROM ledger_entries WHERE id = ?";
+        String sql = "DELETE FROM ledger_entries WHERE entry_identifier = ?";
         try (Connection connection = DatabaseManager.getConnection();
              PreparedStatement stmt = connection.prepareStatement(sql)) {
 
