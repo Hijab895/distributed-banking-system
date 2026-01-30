@@ -12,7 +12,6 @@ import com.distributedbank.transaction.model.Transaction;
 import com.distributedbank.transaction.model.TransactionState;
 import org.junit.jupiter.api.*;
 
-import java.sql.Connection;
 import java.sql.SQLException;
 
 import static org.junit.jupiter.api.Assertions.*;

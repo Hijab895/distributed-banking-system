@@ -90,7 +90,6 @@ public class TransactionViewController {
             statusLabel.setStyle("-fx-text-fill: red;");
         }
     }
-
     @FXML
     private void handleBack(ActionEvent event) {
         try {

@@ -6,10 +6,8 @@ import com.distributedbank.account.model.Account;
 import com.distributedbank.account.model.AccountState;
 import com.distributedbank.common.DatabaseInitializer;
 import com.distributedbank.common.Money;
-import com.distributedbank.transaction.model.InterBankTransaction;
 import com.distributedbank.transaction.model.IntraBankTransaction;
 import com.distributedbank.transaction.model.Transaction;
-import com.distributedbank.transaction.model.TransactionState;
 import org.junit.jupiter.api.*;
 
 import java.sql.SQLException;
