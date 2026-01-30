@@ -1,4 +1,4 @@
-package com.distributedbank.view.fxmlControllers;
+package com.distributedbank.view.javafxControllers;
 
 import com.distributedbank.account.dao.AccountDAO;
 import com.distributedbank.account.dao.CustomerDAO;
@@ -26,7 +26,7 @@ public class TransactionViewController {
     @FXML private TextField destBankField;
     @FXML private Label statusLabel;
 
-    private final AccountDAO accountDAO = new AccountDAO(new CustomerDAO()); // pass actual CustomerDAO if available
+    private final AccountDAO accountDAO = new AccountDAO(new CustomerDAO());
     private final TransactionController transactionController = new TransactionController(accountDAO);
 
     @FXML

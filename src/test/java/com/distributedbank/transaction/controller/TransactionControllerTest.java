@@ -26,7 +26,7 @@ public class TransactionControllerTest {
     @BeforeAll
     void initDatabase() throws SQLException {
         DatabaseInitializer.initializeDatabase();
-        accountDAO = new AccountDAO(customerDAO); // pass null if CustomerDAO is not needed for these tests
+        accountDAO = new AccountDAO(customerDAO);
         controller = new TransactionController(accountDAO);
     }
 

@@ -36,7 +36,7 @@ class IntraBankTransactionTest {
         IntraBankTransaction transaction =
                 new IntraBankTransaction(amount, sourceAccount, destinationAccount);
 
-        // Act
+
         transaction.execute();
 
         // Assert

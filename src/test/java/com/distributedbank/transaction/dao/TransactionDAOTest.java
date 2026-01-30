@@ -31,7 +31,7 @@ public class TransactionDAOTest {
         DatabaseInitializer.initializeDatabase();
 
         // Use the real DAO
-        accountDAO = new AccountDAO(new CustomerDAO()); // null if CustomerDAO not needed for simple account creation
+        accountDAO = new AccountDAO(new CustomerDAO());
         transactionDAO = new TransactionDAO(accountDAO);
     }
 

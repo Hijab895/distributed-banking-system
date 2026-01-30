@@ -17,9 +17,8 @@ public class TransactionServiceTest {
     private TransactionService service;
     private Account source;
     private Account destination;
-    private TestTransaction tx; // ← declare as TestTransaction
+    private TestTransaction tx;
 
-    // Minimal concrete subclass to allow testing abstract Transaction
     static class TestTransaction extends Transaction {
         public TestTransaction(Money amount, Account source, Account destination) {
             super(amount, source, destination);

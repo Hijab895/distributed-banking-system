@@ -42,7 +42,7 @@ class InterBankTransactionTest {
                 );
 
         try {
-            tx.execute();   // may fail due to remote confirmation
+            tx.execute();
         } catch (Exception ignored) {
         }
 

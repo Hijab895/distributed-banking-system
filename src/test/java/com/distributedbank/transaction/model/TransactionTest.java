@@ -10,7 +10,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class TransactionTest {
 
-    // ✅ Minimal concrete subclass for testing abstract Transaction
     static class TestTransaction extends Transaction {
 
         public TestTransaction(Money amount, Account source, Account destination) {

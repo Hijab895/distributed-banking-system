@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class TransactionValidatorTest {
 
-    // ✅ Proper test stub
     static class TestTransaction extends Transaction {
 
         private final boolean valid;
