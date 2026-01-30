@@ -24,4 +24,22 @@ public class Customer extends BaseEntity {
         this.phoneNumber = phone;
         this.touch();
     }
+
+    // Added setters needed for update operations
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
+        this.touch();
+    }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+        this.touch();
+    }
+
+    // CRITICAL: Expose setId for DAO to restore ID from database
+    // Without this, CustomerDAO.findById() will create customers with wrong IDs
+    // and updates will fail (same issue we fixed in Account)
+    public void setId(String id) {
+        super.setId(id);
+    }
 }
