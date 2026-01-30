@@ -18,7 +18,6 @@ class TransactionTest {
 
         @Override
         public void execute() {
-            // No-op for base method testing
         }
     }
 

@@ -26,7 +26,6 @@ public class TransactionServiceTest {
 
         @Override
         public void execute() {
-            // No-op for testing
         }
 
         // Helper methods for protected fields

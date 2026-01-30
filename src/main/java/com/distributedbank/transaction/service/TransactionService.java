@@ -17,8 +17,8 @@ public class TransactionService {
     private final TransactionDAO dao;
 
     public TransactionService(AccountDAO accountDAO) {
-    this.dao = new TransactionDAO(accountDAO);
-}
+        this.dao = new TransactionDAO(accountDAO);
+    }
 
     private final TransactionValidator validator = new TransactionValidator();
 
@@ -28,8 +28,8 @@ public class TransactionService {
             AuditService.recordTransaction(t, "Validation failed");   // ← NEW LINE: audit the failure
             try { dao.save(t); }
             catch (Exception ignored) {}
-                return;
-            }
+            return;
+        }
 
         try {
             dao.save(t);
@@ -58,7 +58,7 @@ public class TransactionService {
         try {
             DeadlockDetector deadlockDetector = DeadlockDetector.getInstance();
             if (deadlockDetector.detectDeadlock()) {
-            throw new Exception("Deadlock detected");
+                throw new Exception("Deadlock detected");
             }
 
             t.execute();

@@ -27,10 +27,8 @@ public class TransactionDAOTest {
 
     @BeforeAll
     void setupDatabase() throws SQLException {
-        // Initialize schema and initial data
         DatabaseInitializer.initializeDatabase();
 
-        // Use the real DAO
         accountDAO = new AccountDAO(new CustomerDAO());
         transactionDAO = new TransactionDAO(accountDAO);
     }

@@ -95,13 +95,11 @@ public class TransactionViewController {
         try {
             URL fxmlLocation = getClass().getResource("/com.distributedbank/view/fxml/MainMenu.fxml");
             if (fxmlLocation == null) fxmlLocation = getClass().getResource("/fxml/MainMenu.fxml");
-
             if (fxmlLocation == null) {
                 statusLabel.setText("Error: Could not find MainMenu.fxml");
                 statusLabel.setStyle("-fx-text-fill: red;");
                 return;
             }
-
             Parent root = FXMLLoader.load(fxmlLocation);
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             stage.setScene(new Scene(root));

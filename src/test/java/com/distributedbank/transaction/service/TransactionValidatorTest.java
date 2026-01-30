@@ -23,7 +23,6 @@ class TransactionValidatorTest {
 
         @Override
         public void execute() throws Exception {
-            // Not needed for validation tests
         }
     }
 
