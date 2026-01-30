@@ -19,6 +19,7 @@ class TransactionTest {
         @Override
         public void execute() {
         }
+
     }
 
     Account source;

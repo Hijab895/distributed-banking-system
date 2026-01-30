@@ -28,7 +28,6 @@ public class TransactionServiceTest {
         public void execute() {
         }
 
-        // Helper methods for protected fields
         public void markSourceDebited() { this.sourceDebited = true; }
         public void markDestinationCredited() { this.destinationCredited = true; }
     }

@@ -27,6 +27,7 @@ public class TransactionDAOTest {
 
     @BeforeAll
     void setupDatabase() throws SQLException {
+
         DatabaseInitializer.initializeDatabase();
 
         accountDAO = new AccountDAO(new CustomerDAO());

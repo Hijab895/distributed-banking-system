@@ -38,6 +38,7 @@ class IntraBankTransactionTest {
 
 
         transaction.execute();
+
         Assertions.assertEquals(new Money(4000), sourceAccount.getBalance());
         Assertions.assertEquals(new Money(3000), destinationAccount.getBalance());
         Assertions.assertEquals(TransactionState.COMPLETED, transaction.getState());

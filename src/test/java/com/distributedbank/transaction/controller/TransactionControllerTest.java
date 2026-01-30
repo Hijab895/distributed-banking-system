@@ -23,6 +23,7 @@ public class TransactionControllerTest {
     private Account source;
     private Account destination;
 
+
     @BeforeAll
     void initDatabase() throws SQLException {
         DatabaseInitializer.initializeDatabase();

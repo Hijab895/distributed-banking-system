@@ -18,6 +18,7 @@ class InterBankTransactionTest {
         AccountTest destination = new AccountTest(
                 "B1", new Money(500), AccountState.ACTIVE
         );
+
         InterBankTransaction tx =
                 new InterBankTransaction(
                         new Money(300), source, destination, "BANK-2"

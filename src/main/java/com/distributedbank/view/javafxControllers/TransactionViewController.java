@@ -95,6 +95,7 @@ public class TransactionViewController {
         try {
             URL fxmlLocation = getClass().getResource("/com.distributedbank/view/fxml/MainMenu.fxml");
             if (fxmlLocation == null) fxmlLocation = getClass().getResource("/fxml/MainMenu.fxml");
+
             if (fxmlLocation == null) {
                 statusLabel.setText("Error: Could not find MainMenu.fxml");
                 statusLabel.setStyle("-fx-text-fill: red;");

@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class TransactionStateTest {
+
     @Test
     void testEnumValues() {
         TransactionState[] states = TransactionState.values();
