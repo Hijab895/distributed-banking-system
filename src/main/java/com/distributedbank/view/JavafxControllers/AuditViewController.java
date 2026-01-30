@@ -1,5 +1,4 @@
-package com.distributedbank.view;
-
+package com.distributedbank.view.JavafxControllers;
 import com.distributedbank.audit.controller.AuditController;
 import com.distributedbank.audit.model.*; 
 import javafx.application.Platform;
