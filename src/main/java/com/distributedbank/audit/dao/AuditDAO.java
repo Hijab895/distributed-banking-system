@@ -1,4 +1,5 @@
 package com.distributedbank.audit.dao;
+
 import com.distributedbank.audit.model.*;
 import com.distributedbank.common.DatabaseManager;
 import java.sql.*;
@@ -20,7 +21,7 @@ public class AuditDAO {
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(INSERT_SQL)) {
             
-            // AuditLog must have getId() via BaseEntity
+            // BaseEntity has getId(), so this works fine
             pstmt.setString(1, log.getId()); 
             pstmt.setTimestamp(2, Timestamp.valueOf(log.getCreatedAt()));
             pstmt.setTimestamp(3, Timestamp.valueOf(log.getUpdatedAt()));
@@ -51,7 +52,6 @@ public class AuditDAO {
                 pstmt.setString(9, failLog.getFailureType());
 
             } else {
-                // Fallback
                 pstmt.setString(5, "GENERAL");
                 pstmt.setNull(6, Types.VARCHAR);
                 pstmt.setNull(7, Types.VARCHAR);
@@ -73,6 +73,7 @@ public class AuditDAO {
             while (rs.next()) {
                 String type = rs.getString("log_type");
                 String msg = rs.getString("message");
+                String dbId = rs.getString("id"); // Get ID from DB
                 
                 AuditLog log = null;
 
@@ -88,14 +89,14 @@ public class AuditDAO {
                     String txId = rs.getString("transaction_id");
                     log = new FailureLog(msg, failType, txId);
                 } else {
-                    // Fallback using a concrete class since AuditLog is abstract
                     log = new SecurityLog(msg, "SYSTEM", "GENERIC"); 
                 }
 
                 if (log != null) {
-                    log.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
-                    log.setUpdatedAt(rs.getTimestamp("updated_at").toLocalDateTime());
-                    logs.add(log);
+                    // ✅ FIXED: We use setId() because BaseEntity has it.
+                    log.setId(dbId);
+                                
+                                       logs.add(log);
                 }
             }
         }

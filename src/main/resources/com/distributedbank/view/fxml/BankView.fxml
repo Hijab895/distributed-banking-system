@@ -1,100 +1,144 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.TextArea?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
 <?import javafx.scene.text.Font?>
 
-<VBox xmlns="http://javafx.com/javafx/21"
-      xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.distributedbank.view.BankViewController"
-      prefHeight="600.0"
-      prefWidth="800.0"
-      spacing="20"
-      alignment="CENTER"
-      style="-fx-background-color: white;">
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.distributedbank.view.BankViewController"
+            style="-fx-background-color: #f7f9fc;">
 
-    <padding>
-        <Insets top="40" right="40" bottom="40" left="40"/>
-    </padding>
+    <!-- ===== TOP HEADER ===== -->
+    <top>
+        <VBox spacing="10" alignment="CENTER">
+            <padding>
+                <Insets top="30" right="30" bottom="30" left="30"/>
+            </padding>
 
-    <!-- Header -->
-    <Label text="Bank Management Portal" textFill="#003d7a">
-        <font>
-            <Font name="System Bold" size="32"/>
-        </font>
-    </Label>
+            <Label text="Bank Management" textFill="#003d7a">
+                <font>
+                        <Font name="System Bold" size="36"/>
+                    </font>
+            </Label>
 
-    <Label text="Create &amp; Manage Banks Securely" textFill="#666666">
-        <font>
-            <Font size="16"/>
-        </font>
-    </Label>
-
-    <!-- Form -->
-    <VBox spacing="15" maxWidth="450">
-
-        <!-- Bank ID -->
-        <VBox spacing="5">
-            <Label text="Bank Identifier" style="-fx-font-weight: bold; -fx-text-fill: #333;"/>
-            <TextField fx:id="bankIdField" promptText="e.g. HBL001"
-                       style="-fx-pref-height: 45; -fx-border-color: #cccccc; -fx-border-radius: 5;"/>
+            <Label text="Comprehensive Banking Solutions"
+                   textFill="#7a7a7a"/>
         </VBox>
+    </top>
 
-        <!-- Bank Name -->
-        <VBox spacing="5">
-            <Label text="Bank Name" style="-fx-font-weight: bold; -fx-text-fill: #333;"/>
-            <TextField fx:id="bankNameField" promptText="Habib Bank Limited"
-                       style="-fx-pref-height: 45; -fx-border-color: #cccccc; -fx-border-radius: 5;"/>
-        </VBox>
+    <!-- ===== CENTER CONTENT ===== -->
+    <center>
+        <HBox spacing="30" alignment="TOP_CENTER">
+            <padding>
+                <Insets top="30" right="30" bottom="30" left="30"/>
+            </padding>
 
-        <Button text="CREATE BANK"
-                onAction="#handleCreateBank"
-                maxWidth="Infinity"
-                style="-fx-background-color: #004d8a; -fx-text-fill: white; -fx-font-size: 16px;
-                       -fx-font-weight: bold; -fx-pref-height: 50; -fx-background-radius: 5;"/>
+            <!-- LEFT CARD -->
+            <VBox spacing="20"
+                  prefWidth="350"
+                  style="-fx-background-color: white;
+                         -fx-background-radius: 10;
+                         -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.08), 10, 0, 0, 5);">
 
-        <!-- Branch Section -->
-        <VBox spacing="5">
-            <Label text="Branch Identifier" style="-fx-font-weight: bold; -fx-text-fill: #333;"/>
-            <TextField fx:id="branchIdField" promptText="e.g. BR001"
-                       style="-fx-pref-height: 45; -fx-border-color: #cccccc; -fx-border-radius: 5;"/>
-        </VBox>
+                <padding>
+                    <Insets top="25" right="25" bottom="25" left="25"/>
+                </padding>
 
-        <Button text="CREATE BRANCH"
-                onAction="#handleCreateBranch"
-                maxWidth="Infinity"
-                style="-fx-background-color: #e6f0fa; -fx-text-fill: #004d8a;
-                       -fx-font-size: 14px; -fx-pref-height: 45; -fx-background-radius: 5;"/>
+                <Label text="Create Bank"
+                       textFill="#0a3d62"
+                       style="-fx-font-weight: bold;"/>
 
-        <Button text="GET BANK BY ID"
-                onAction="#handleGetBank"
-                maxWidth="Infinity"
-                style="-fx-background-color: #f2f2f2; -fx-text-fill: #333;
-                       -fx-font-size: 14px; -fx-pref-height: 45; -fx-background-radius: 5;"/>
+                <VBox spacing="5">
+                    <Label text="Bank Identifier"/>
+                    <TextField fx:id="bankIdField" promptText="e.g. HBL001"/>
+                </VBox>
 
-        <Button text="LIST ALL BANKS"
-                onAction="#handleListBanks"
-                maxWidth="Infinity"
-                style="-fx-background-color: #f2f2f2; -fx-text-fill: #333;
-                       -fx-font-size: 14px; -fx-pref-height: 45; -fx-background-radius: 5;"/>
+                <VBox spacing="5">
+                    <Label text="Bank Name"/>
+                    <TextField fx:id="bankNameField" promptText="Habib Bank Limited"/>
+                </VBox>
 
-        <TextArea fx:id="outputArea"
-                  promptText="Bank / Branch details will appear here..."
-                  editable="false"
-                  wrapText="true"
-                  style="-fx-pref-height: 150; -fx-border-color: #cccccc; -fx-border-radius: 5;"/>
+                <Button text="CREATE BANK"
+                        prefHeight="40"
+                        onAction="#handleCreateBank"
+                        style="-fx-background-color: #0a66c2;
+                               -fx-text-fill: white;
+                               -fx-font-weight: bold;"/>
 
-        <Label fx:id="statusLabel" text="Ready"
-               style="-fx-font-size: 13px; -fx-text-fill: #666;"/>
+                <Separator/>
 
-    </VBox>
+                <Label text="Create Branch"
+                       textFill="#0a3d62"
+                       style="-fx-font-weight: bold;"/>
 
-    <Button text="← Back to Main Menu"
-            onAction="#handleBack"
-            style="-fx-background-color: transparent; -fx-text-fill: #004d8a; -fx-font-size: 14px;"/>
+                <VBox spacing="5">
+                    <Label text="Branch Identifier"/>
+                    <TextField fx:id="branchIdField" promptText="e.g. BR001"/>
+                </VBox>
 
-</VBox>
+                <Button text="CREATE BRANCH"
+                        prefHeight="40"
+                        onAction="#handleCreateBranch"
+                        style="-fx-background-color: #e6f0fa;
+                               -fx-text-fill: #0a66c2;"/>
+            </VBox>
+
+            <!-- RIGHT CARD -->
+            <VBox spacing="20"
+                  prefWidth="380"
+                  style="-fx-background-color: white;
+                         -fx-background-radius: 10;
+                         -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.08), 10, 0, 0, 5);">
+
+                <padding>
+                    <Insets top="25" right="25" bottom="25" left="25"/>
+                </padding>
+
+                <Label text="Bank Details"
+                       textFill="#0a3d62"
+                       style="-fx-font-weight: bold;"/>
+
+                <TextArea fx:id="outputArea"
+                          editable="false"
+                          wrapText="true"
+                          promptText="Bank details will appear here..."
+                          prefHeight="220"/>
+
+                <HBox spacing="10">
+                    <Button text="Search Bank by ID"
+                            HBox.hgrow="ALWAYS"
+                            onAction="#handleGetBank"
+                            style="-fx-background-color: #0a66c2;
+                                   -fx-text-fill: white;"/>
+
+                    <Button text="LIST ALL BANKS"
+                            HBox.hgrow="ALWAYS"
+                            onAction="#handleListBanks"
+                            style="-fx-background-color: #f2f2f2;"/>
+                </HBox>
+
+                <Label fx:id="statusLabel"
+                       text="Ready"
+                       textFill="#666666"/>
+            </VBox>
+
+        </HBox>
+    </center>
+
+    <!-- ===== BOTTOM ===== -->
+    <bottom>
+        <HBox alignment="CENTER_LEFT">
+            <padding>
+                <Insets top="15" right="15" bottom="15" left="15"/>
+            </padding>
+
+            <Button text="← Back to Main Menu"
+                    onAction="#handleBack"
+                    style="-fx-background-color: transparent;
+                           -fx-text-fill: #0a66c2;"/>
+        </HBox>
+    </bottom>
+
+</BorderPane>
