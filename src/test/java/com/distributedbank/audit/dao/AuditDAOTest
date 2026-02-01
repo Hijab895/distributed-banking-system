@@ -13,7 +13,6 @@ public class AuditDAOTest {
         System.out.println("==========================================");
 
         // 1. Initialize Database (Required for DAO to work)
-        // This uses the common code you provided
         try {
             DatabaseInitializer.initializeDatabase();
             System.out.println(">> Database Initialized.");
