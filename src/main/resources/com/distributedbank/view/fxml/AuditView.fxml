@@ -11,7 +11,7 @@
 <?import javafx.scene.text.Font?>
 
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.distributedbank.view.javafxControllers.AuditViewController"
+      fx:controller="com.distributedbank.view.javafxcontrollers.AuditViewController"
       alignment="TOP_CENTER" spacing="20" 
       prefHeight="600.0" prefWidth="800.0"
       style="-fx-background-color: white;">

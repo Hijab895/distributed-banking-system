@@ -1,12 +1,16 @@
-package com.distributedbank.view.JavafxControllers;
+package com.distributedbank.view.javafxcontrollers;
 import com.distributedbank.account.controller.AccountController;
 import com.distributedbank.account.dao.AccountDAO;
 import com.distributedbank.account.dao.CustomerDAO;
 import com.distributedbank.account.model.*;
 import com.distributedbank.common.Money;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.stage.Stage;
 
 import java.math.BigDecimal;
 import java.net.URL;
@@ -345,10 +349,18 @@ public class AccountViewController implements Initializable {
                 .format(DateTimeFormatter.ofPattern("HH:mm:ss"));
     }
 
-    @FXML
-    private void handleBackToMenu() {
-        // Navigate back to main menu or close window
-        // Implementation depends on your application structure
-        setStatus("Returning to main menu...");
+@FXML
+private void handleBackToMenu() {
+    try {
+        Parent root = FXMLLoader.load(
+            getClass().getResource("/com/distributedbank/view/fxml/MainMenu.fxml")
+        );
+        Stage stage = (Stage) statusLabel.getScene().getWindow();
+        stage.setScene(new Scene(root));
+        stage.setTitle("Distributed Banking System");
+    } catch (Exception e) {
+        setStatus("Navigation failed: " + e.getMessage());
+        e.printStackTrace();
     }
+}
 }

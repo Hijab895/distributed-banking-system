@@ -1,4 +1,4 @@
-package com.distributedbank.view.JavafxControllers;
+package com.distributedbank.view.javafxcontrollers;
 import com.distributedbank.audit.controller.AuditController;
 import com.distributedbank.audit.model.*; 
 import javafx.application.Platform;
@@ -105,7 +105,9 @@ public class AuditViewController {
     @FXML
     private void handleBack(ActionEvent event) {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/distributedbank/view/MainMenu.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(
+        "/com/distributedbank/view/fxml/MainMenu.fxml"
+));
             Parent root = loader.load();
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             stage.setScene(new Scene(root));

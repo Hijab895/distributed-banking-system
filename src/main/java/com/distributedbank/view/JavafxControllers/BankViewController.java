@@ -1,4 +1,4 @@
-package com.distributedbank.view.JavafxControllers;
+package com.distributedbank.view.javafxcontrollers;
 import com.distributedbank.bank.controller.BankController;
 import com.distributedbank.bank.model.Bank;
 import com.distributedbank.bank.service.BankService;
@@ -135,7 +135,9 @@ public class BankViewController {
     @FXML
     private void handleBack(ActionEvent event) {
         try {
-            URL fxml = getClass().getResource("/view/fxml/MainMenu.fxml");
+            URL fxml = getClass().getResource(
+        "/com/distributedbank/view/fxml/MainMenu.fxml"
+);
             Parent root = FXMLLoader.load(fxml);
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             stage.setScene(new Scene(root));

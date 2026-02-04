@@ -8,7 +8,7 @@
 <?import javafx.scene.text.Font?>
 
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.distributedbank.view.javafxControllers.TransactionViewController"
+      fx:controller="com.distributedbank.view.JavafxControllers.TransactionViewController"
       prefHeight="600.0" prefWidth="800.0"
       spacing="20" alignment="CENTER" style="-fx-background-color: white;">
 
