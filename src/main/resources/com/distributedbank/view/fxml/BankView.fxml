@@ -8,6 +8,12 @@
 <BorderPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.distributedbank.view.javafxcontrollers.BankViewController"
+
+            prefWidth="800.0"
+            prefHeight="600.0"
+            minWidth="800.0"
+            minHeight="600.0"
+
             style="-fx-background-color: #f7f9fc;">
 
     <!-- ===== TOP HEADER ===== -->
@@ -19,8 +25,8 @@
 
             <Label text="Bank Management" textFill="#003d7a">
                 <font>
-                        <Font name="System Bold" size="36"/>
-                    </font>
+                    <Font name="System Bold" size="36"/>
+                </font>
             </Label>
 
             <Label text="Comprehensive Banking Solutions"
@@ -129,15 +135,17 @@
 
     <!-- ===== BOTTOM ===== -->
     <bottom>
-        <HBox alignment="CENTER_LEFT">
+        <HBox alignment="CENTER" prefHeight="50" spacing="10">
             <padding>
-                <Insets top="15" right="15" bottom="15" left="15"/>
+                <Insets top="10" right="15" bottom="10" left="15"/>
             </padding>
 
             <Button text="← Back to Main Menu"
                     onAction="#handleBack"
                     style="-fx-background-color: transparent;
-                           -fx-text-fill: #0a66c2;"/>
+                           -fx-text-fill: #0a66c2;
+                           -fx-font-weight: bold;"
+                    prefHeight="30"/>
         </HBox>
     </bottom>
 
